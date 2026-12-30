@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Menu,
   X,
@@ -15,13 +15,93 @@ import {
 import { projects, skills, tools } from "./data";
 import "./styles/App.css";
 
-const navItems = ["Home", "About Me", "Skills", "Projects", "Contact", "Resume"];
+const navItems = [
+  "Home",
+  "About Me",
+  "Internship",
+  "Certificates",
+  "Skills",
+  "Projects",
+  "Contact"
+
+];
+
+const navLinks = {
+  Home: "#home",
+  "About Me": "#about-me",
+  Internship: "#internship",
+  Certificates: "#certifications",
+  Skills: "#skills",
+  Projects: "#projects",
+  Contact: "#contact"
+  
+  
+};
+
+function animateReveal(element, replay = false) {
+  if (!element) return;
+  if (!replay && element.classList.contains("reveal-visible")) return;
+  element.classList.add("reveal");
+  if (replay) element.classList.remove("reveal-visible");
+  element.classList.remove("reveal-playing");
+  void element.offsetWidth;
+
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (reduceMotion) {
+    element.classList.add("reveal-visible");
+    return;
+  }
+
+  const finishReveal = () => {
+    element.classList.add("reveal-visible");
+    element.classList.remove("reveal-playing");
+  };
+  element.addEventListener("animationend", finishReveal, { once: true });
+  element.classList.add("reveal-playing");
+}
+
+function revealSection(section, replay = false) {
+  if (!section) return;
+
+  const elements = section.querySelectorAll(
+    ".section-heading, .about-text, .timeline, .internship-card, " +
+    ".certificate-grid, .skill-group, .project-grid, .contact-grid, .hero-copy"
+  );
+
+  requestAnimationFrame(() => {
+    elements.forEach((element) => {
+      animateReveal(element, replay);
+    });
+  });
+}
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   function closeMenu() {
     setMenuOpen(false);
+  }
+
+  function navigateToSection(event, item) {
+    const href = navLinks[item];
+
+    if (item === "Resume") {
+      closeMenu();
+      return;
+    }
+
+    event.preventDefault();
+    closeMenu();
+    window.history.pushState(null, "", href);
+    const section = document.querySelector(href);
+    section?.scrollIntoView({
+      behavior: "instant",
+      block: "start"
+    });
+    revealSection(section, true);
   }
 
   return (
@@ -34,8 +114,7 @@ function Navbar() {
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
         aria-label="Toggle navigation"
-        aria-expanded={menuOpen}
-      >
+        aria-expanded={menuOpen}>
         {menuOpen ? <X /> : <Menu />}
       </button>
 
@@ -43,14 +122,10 @@ function Navbar() {
         {navItems.map((item) => (
           <a
             key={item}
-            href={
-              item === "Resume"
-                ? "/resume.pdf"
-                : `#${item.toLowerCase().replace(" ", "-")}`
-            }
+            href={navLinks[item]}
             target={item === "Resume" ? "_blank" : undefined}
             rel={item === "Resume" ? "noreferrer" : undefined}
-            onClick={closeMenu}
+            onClick={(event) => navigateToSection(event, item)}
           >
             {item}
           </a>
@@ -74,12 +149,13 @@ function Hero() {
         </h1>
 
         <h2>
-          Computer Science Graduate <span className="muted">|</span> Web Developer
+          Computer Science Graduate <span className="muted">|</span> Python Full-Stack Developer
         </h2>
 
         <p className="hero-description">
-          I build responsive web applications and practical digital experiences
-          using Python, JavaScript, React, Django, MySQL and modern web technologies.
+          I build full-stack applications with responsive interfaces, REST APIs,
+          authentication, and database workflows using Python, JavaScript,
+          React, Django, SQL, and modern web technologies. I am passionate about creating practical solutions and continuously improving my skills.
         </p>
 
         <div className="hero-actions">
@@ -92,7 +168,11 @@ function Hero() {
             View Resume <ExternalLink size={16} />
           </a>
 
-          <a className="button button-outline" href="/resume.pdf" download>
+          <a
+            className="button button-outline"
+            href="/resume.pdf"
+            download="Bonthewad_Dattatri_Resume_I26A1455.pdf"
+          >
             Download Resume <Download size={16} />
           </a>
         </div>
@@ -262,6 +342,129 @@ function SkillGroup({ title, items }) {
         ))}
       </div>
     </div>
+  );
+}
+
+function Internship() {
+  return (
+    <section className="section section-wrap theme-dark" id="internship">
+      <SectionHeading
+        label="PROFESSIONAL EXPERIENCE"
+        title="Internship"
+        highlight="experience."
+        description="A practical web development internship focused on real application work."
+      />
+
+      <article className="internship-card">
+        <div className="internship-details">
+          <div className="internship-heading">
+            <div>
+              <p className="internship-role">Web Development Intern</p>
+              <h3>Talent Trek E-Learning Pvt. Ltd.</h3>
+            </div>
+            <span className="internship-date">Dec 2025 - Apr 2026</span>
+          </div>
+
+          <p className="internship-summary">
+            Completed a Web Development internship working with responsive user
+            interfaces, API integration, dynamic content rendering, debugging,
+            and practical application development.
+          </p>
+
+          <div className="internship-highlights">
+            <span>Responsive UI</span>
+            <span>API Integration</span>
+            <span>Debugging</span>
+            <span>Dynamic Content</span>
+          </div>
+        </div>
+
+        <div className="certificate-panel">
+          <div>
+            <p className="certificate-label">INTERNSHIP CERTIFICATE</p>
+            <h3>Certificate of Internship</h3>
+            <p>View the official certificate awarded by Talent Trek.</p>
+          </div>
+
+          <a
+            className="button button-primary certificate-button"
+            href="/internship-certificate.pdf"
+            target="_blank"
+            rel="noreferrer"
+          >
+            View Certificate <ExternalLink size={16} />
+          </a>
+        </div>
+      </article>
+    </section>
+  );
+}
+
+function Certifications() {
+  const certificates = [
+    {
+      title: "Full Stack Web Development Hybrid Training Program",
+      provider: "FutureSkills Prime / Nasscom",
+      date: "13 Dec 2026",
+      score: "Gold · 83%",
+      file: "/certificates/full-stack-web-development.pdf"
+    },
+    {
+      title: "Course on Python",
+      provider: "FutureSkills Prime / Nasscom",
+      date: "13 Dec 2026",
+      score: "Gold · 82%",
+      file: "/certificates/course-on-python.pdf"
+    },
+    {
+      title: "Python Programming for Artificial Intelligence",
+      provider: "FutureSkills Prime / Nasscom",
+      date: "13 Dec 2026",
+      score: "Gold · 87%",
+      file: "/certificates/python-programming-for-ai.pdf"
+    },
+    {
+      title: "CCBP 4.0 Intensive",
+      provider: "FutureSkills Prime / Nasscom",
+      date: "13 Dec 2026",
+      score: "Gold · 97%",
+      file: "/certificates/ccbp-4-intensive.pdf"
+    }
+  ];
+
+  return (
+    <section className="section section-wrap theme-light" id="certifications">
+      <SectionHeading
+        label="PROFESSIONAL CERTIFICATIONS"
+        title="Certified"
+        highlight="learning."
+        description="Nasscom-aligned assessments and professional training certificates."
+      />
+
+      <div className="certificate-grid">
+        {certificates.map((certificate) => (
+          <article className="certificate-card" key={certificate.title}>
+            <div>
+              <p className="certificate-provider">{certificate.provider}</p>
+              <h3>{certificate.title}</h3>
+              <div className="certificate-meta">
+                <span>{certificate.date}</span>
+                <span>{certificate.score}</span>
+              </div>
+            </div>
+
+            <a
+              className="button button-outline certificate-card-button"
+              href={certificate.file}
+              target="_blank"
+              rel="noreferrer"
+            >
+              View Certificate <ExternalLink size={16} />
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -526,6 +729,73 @@ function Contact() {
 }
 
 export default function App() {
+  useEffect(() => {
+    const hash = window.location.hash;
+
+    if (hash) {
+      requestAnimationFrame(() => {
+        const section = document.querySelector(hash);
+        section?.scrollIntoView({
+          behavior: "instant",
+          block: "start"
+        });
+        revealSection(section);
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const legacySectionRoutes = {
+      "/about-me": "#about-me",
+      "/internship": "#internship",
+      "/certificates": "#certifications",
+      "/certifications": "#certifications",
+      "/skills": "#skills",
+      "/projects": "#projects",
+      "/contact": "#contact",
+      "/home": "#home"
+    };
+    const target = legacySectionRoutes[window.location.pathname];
+
+    if (target) {
+      window.history.replaceState(null, "", `/${target}`);
+      requestAnimationFrame(() => {
+        document.querySelector(target)?.scrollIntoView({
+          behavior: "instant",
+          block: "start"
+        });
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const revealElements = document.querySelectorAll(
+      ".section-heading, .about-text, .timeline, .internship-card, " +
+      ".certificate-grid, .skill-group, .project-grid, .contact-grid, .hero-copy"
+    );
+
+    revealElements.forEach((element) => {
+      element.classList.add("reveal");
+      void element.offsetWidth;
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateReveal(entry.target);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    revealElements.forEach((element) => observer.observe(element));
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <Navbar />
@@ -533,6 +803,8 @@ export default function App() {
       <main>
         <Hero />
         <About />
+        <Internship />
+        <Certifications />
         <Skills />
         <Projects />
         <GithubSection />
