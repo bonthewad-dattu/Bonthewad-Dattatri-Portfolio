@@ -171,7 +171,7 @@ function Hero() {
           <a
             className="button button-outline"
             href="/resume.pdf"
-            download="Bonthewad_Dattatri_Resume_I26A1455.pdf"
+            download="BONTHEWAD_DATTATRI_RESUME_.pdf"
           >
             Download Resume <Download size={16} />
           </a>
